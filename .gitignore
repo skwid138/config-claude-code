@@ -3,6 +3,8 @@
 !/.gitignore
 !/CLAUDE.md
 !/settings.json
+!/templates
+!/templates/**
 
 # Keep planning artifacts outside the tracked baseline.
 /.project-plans/
