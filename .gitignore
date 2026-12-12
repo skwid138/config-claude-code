@@ -1,8 +1,15 @@
-# Track only the root-level personal baseline files.
+# Track the personal baseline and reviewed account-switching source files.
 *
 !/.gitignore
 !/CLAUDE.md
 !/settings.json
+!/README.md
+!/bin/
+!/bin/claude-personal
+!/shell/
+!/shell/account-switching.zsh
+!/tests/
+!/tests/account-switching.bats
 !/templates
 !/templates/**
 

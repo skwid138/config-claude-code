@@ -16,3 +16,5 @@
 - Report files changed, verification performed and its results, remaining limitations, and decisions made without explicit guidance.
 
 These instructions guide behavior; they are not OS security enforcement.
+
+- When explicitly creating reusable tooling, distinguish project-specific tools from tools intended for both accounts. Store shared authored tools outside cloud-synced directories, and verify both profiles discover them. Do not commit without permission.

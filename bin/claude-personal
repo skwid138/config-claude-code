@@ -1,0 +1,80 @@
+#!/bin/sh
+set -eu
+
+: "${HOME:?HOME must be set}"
+
+case "$HOME" in
+  /*)
+    ;;
+  *)
+    printf '%s\n' 'claude-personal: HOME must be an absolute path.' >&2
+    exit 2
+    ;;
+esac
+
+PROFILE_DIR="$HOME/.claude-personal"
+CLAUDE_BIN="$HOME/.local/bin/claude"
+
+refuse_if_defined() {
+  variable_name=$1
+  set_marker=$2
+  if [ "$set_marker" = x ]; then
+    printf 'claude-personal: refusing because %s is set; unset it before retrying.\n' "$variable_name" >&2
+    exit 2
+  fi
+}
+
+refuse_if_provider_enabled() {
+  variable_name=$1
+  provider_value=$2
+  case "$provider_value" in
+    1|[tT][rR][uU][eE]|[yY][eE][sS]|[oO][nN])
+      printf 'claude-personal: refusing because %s enables an alternative provider.\n' "$variable_name" >&2
+      exit 2
+      ;;
+    ''|0|[fF][aA][lL][sS][eE]|[nN][oO]|[oO][fF][fF])
+      ;;
+    *)
+      printf 'claude-personal: refusing because %s is not set to a documented boolean; unset it or use a documented disabled value.\n' "$variable_name" >&2
+      exit 2
+      ;;
+  esac
+}
+
+refuse_if_defined ANTHROPIC_API_KEY "${ANTHROPIC_API_KEY+x}"
+refuse_if_defined ANTHROPIC_AUTH_TOKEN "${ANTHROPIC_AUTH_TOKEN+x}"
+refuse_if_defined CLAUDE_CODE_OAUTH_TOKEN "${CLAUDE_CODE_OAUTH_TOKEN+x}"
+refuse_if_defined ANTHROPIC_PROFILE "${ANTHROPIC_PROFILE+x}"
+refuse_if_defined ANTHROPIC_CONFIG_DIR "${ANTHROPIC_CONFIG_DIR+x}"
+refuse_if_defined ANTHROPIC_FEDERATION_RULE_ID "${ANTHROPIC_FEDERATION_RULE_ID+x}"
+refuse_if_defined ANTHROPIC_ORGANIZATION_ID "${ANTHROPIC_ORGANIZATION_ID+x}"
+refuse_if_defined ANTHROPIC_IDENTITY_TOKEN_FILE "${ANTHROPIC_IDENTITY_TOKEN_FILE+x}"
+refuse_if_defined ANTHROPIC_IDENTITY_TOKEN "${ANTHROPIC_IDENTITY_TOKEN+x}"
+refuse_if_defined CLAUDE_SECURESTORAGE_CONFIG_DIR "${CLAUDE_SECURESTORAGE_CONFIG_DIR+x}"
+refuse_if_defined ANTHROPIC_BASE_URL "${ANTHROPIC_BASE_URL+x}"
+refuse_if_defined ANTHROPIC_CUSTOM_HEADERS "${ANTHROPIC_CUSTOM_HEADERS+x}"
+
+refuse_if_provider_enabled CLAUDE_CODE_USE_BEDROCK "${CLAUDE_CODE_USE_BEDROCK-}"
+refuse_if_provider_enabled CLAUDE_CODE_USE_VERTEX "${CLAUDE_CODE_USE_VERTEX-}"
+refuse_if_provider_enabled CLAUDE_CODE_USE_FOUNDRY "${CLAUDE_CODE_USE_FOUNDRY-}"
+refuse_if_provider_enabled CLAUDE_CODE_USE_ANTHROPIC_AWS "${CLAUDE_CODE_USE_ANTHROPIC_AWS-}"
+refuse_if_provider_enabled CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD "${CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD-}"
+refuse_if_provider_enabled CLAUDE_CODE_USE_MANTLE "${CLAUDE_CODE_USE_MANTLE-}"
+
+if [ -L "$PROFILE_DIR" ]; then
+  printf '%s\n' 'claude-personal: profile directory must not be a symlink.' >&2
+  exit 2
+fi
+
+if [ ! -d "$PROFILE_DIR" ]; then
+  printf '%s\n' 'claude-personal: profile directory is not set up; see the account-switching README.' >&2
+  exit 2
+fi
+
+if [ ! -x "$CLAUDE_BIN" ]; then
+  printf '%s\n' 'claude-personal: expected Claude executable is not available at the default path.' >&2
+  exit 127
+fi
+
+export CLAUDE_CONFIG_DIR="$PROFILE_DIR"
+exec "$CLAUDE_BIN" "$@"
